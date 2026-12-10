@@ -2,6 +2,9 @@
 using System.Reflection;
 using JetBrains.Annotations;
 using NugetForUnity.Helper;
+#if UNITY_6000_5_OR_NEWER
+using UnityEngine;
+#endif
 
 namespace NugetForUnity.Configuration
 {
@@ -32,7 +35,11 @@ namespace NugetForUnity.Configuration
         /// </summary>
         /// <param name="assembly">Plugin assembly.</param>
         internal NugetForUnityPluginId([NotNull] Assembly assembly)
+#if UNITY_6000_5_OR_NEWER
+            : this(assembly.GetName().Name, assembly.GetLoadedAssemblyPath() ?? string.Empty)
+#else
             : this(assembly.GetName().Name, assembly.Location)
+#endif
         {
         }
 

@@ -90,7 +90,11 @@ namespace NugetForUnity.Ui
         {
             shouldShowPackagesConfigPathWarning = ConfigurationManager.NugetConfigFile.InstallLocation == PackageInstallLocation.CustomWithinAssets &&
                                                   !UnityPathHelper.IsPathInAssets(ConfigurationManager.NugetConfigFile.PackagesConfigDirectoryPath);
+#if UNITY_6000_5_OR_NEWER
+            var assemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#else
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#endif
             var enabledPlugins = new HashSet<NugetForUnityPluginId>(ConfigurationManager.NugetConfigFile.EnabledPlugins);
             plugins = assemblies.Where(assembly => assembly.FullName.IndexOf("NugetForUnityPlugin", StringComparison.OrdinalIgnoreCase) >= 0)
                 .Select(assembly => new NugetPlugin(assembly, enabledPlugins.Remove(new NugetForUnityPluginId(assembly))))
@@ -637,7 +641,11 @@ namespace NugetForUnity.Ui
                 Assembly = assembly;
                 Enabled = enabled;
                 Name = Assembly.GetName().Name;
+#if UNITY_6000_5_OR_NEWER
+                Path = Assembly.GetLoadedAssemblyPath() ?? string.Empty;
+#else
                 Path = Assembly.Location;
+#endif
             }
 
             public NugetPlugin(string name, string path)
